@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Online Learning</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f7f7f7;
+    color: #222;
+}
+
+header {
+    background: #003399;
+    color: white;
+    padding: 18px 25px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+nav {
+    display: flex;
+    background: #e6e6e6;
+    padding: 10px;
+    gap: 10px;
+}
+
+nav button {
+    padding: 10px 15px;
+    border: none;
+    background: #003399;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+nav button:hover {
+    background: #002170;
+}
+
+#content {
+    padding: 20px;
+}
+
+.lesson-card, .exercise-card {
+    background: white;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+}
+
+h2 {
+    color: #003399;
+}
+
+/* Correction color */
+.correct { color: green; font-weight: bold; }
+.wrong { color: red; font-weight: bold; }
+</style>
+
+</head>
+<body>
+
+<header>English Online Learning — Interactive Platform</header>
+
+<nav>
+    <button onclick="loadLessons()">Lessons</button>
+    <button onclick="loadExercises()">Exercises</button>
+    <button onclick="showLevel()">My Level</button>
+</nav>
+
+<div id="content">
+    Loading...
+</div>
+
+<script>
+// ------------------------------------------------------------
+// URL GitHub JSON (soloina rehefa vita repo-nao)
+// ------------------------------------------------------------
+const BASE_URL = "https://raw.githubusercontent.com/USERNAME/REPO/main/";
+
+// ------------------------------------------------------------
+function loadLessons() {
+    document.getElementById("content").innerHTML = "Loading lessons...";
+    fetch(BASE_URL + "lessons.json")
+        .then(res => res.json())
+        .then(data => {
+            let html = "<h2>Lessons</h2>";
+            data.lessons.forEach(item => {
+                html += `
+                <div class='lesson-card'>
+                    <h3>${item.title}</h3>
+                    <p>${item.content}</p>
+                </div>`;
+            });
+            document.getElementById("content").innerHTML = html;
+        });
+}
+
+// ------------------------------------------------------------
+function loadExercises() {
+    document.getElementById("content").innerHTML = "Loading exercises...";
+    fetch(BASE_URL + "exercises.json")
+        .then(res => res.json())
+        .then(data => {
+            let html = "<h2>Exercises</h2>";
+
+            data.exercises.forEach((ex, i) => {
+                html += `
+                <div class='exercise-card'>
+                    <p><b>${ex.question}</b></p>
+                    <input id='ans${i}' placeholder='Your answer'>
+                    <button onclick='check(${i}, "${ex.answer}")'>Check</button>
+                    <p id='res${i}'></p>
+                </div>`;
+            });
+
+            document.getElementById("content").innerHTML = html;
+        });
+}
+
+// ------------------------------------------------------------
+function check(id, correctAnswer) {
+    let val = document.getElementById("ans" + id).value.trim().toLowerCase();
+    let res = document.getElementById("res" + id);
+
+    if (val === correctAnswer.toLowerCase()) {
+        res.innerHTML = "<span class='correct'>Correct ✔</span>";
+    } else {
+        res.innerHTML = "<span class='wrong'>Wrong ✘ — Correct answer: "+correctAnswer+"</span>";
+    }
+}
+
+// ------------------------------------------------------------
+function showLevel() {
+    document.getElementById("content").innerHTML = `
+        <h2>Level Evaluation</h2>
+        <p>Answer this short question:</p>
+        <p><b>Translate: "Je suis en train d'étudier".</b></p>
+
+        <input id='lvl' placeholder='Your answer'>
+        <button onclick="evalLevel()">Submit</button>
+
+        <p id='lvlres'></p>
+    `;
+}
+
+function evalLevel() {
+    let v = document.getElementById("lvl").value.trim().toLowerCase();
+    let res = document.getElementById("lvlres");
+    if (v.includes("i am studying")) {
+        res.innerHTML = "<span class='correct'>Estimated level: B1</span>";
+    } else {
+        res.innerHTML = "<span class='wrong'>Estimated level: A1–A2</span>";
+    }
+}
+</script>
+
+</body>
+</html>
